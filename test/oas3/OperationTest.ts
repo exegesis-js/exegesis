@@ -177,6 +177,25 @@ describe('oas3 Operation', function () {
         });
 
         describe('Security schemes combined via OR', async function () {
+            it('should authenticate a request with an anonymous security requirement', async function () {
+                const options = {
+                    authenticators: {
+                        oauth() {
+                            return { type: 'missing' };
+                        },
+                    },
+                };
+
+                const op: oas3.OperationObject = {
+                    responses: { 200: { description: 'ok' } },
+                    security: [{}, { oauth: ['admin'] }],
+                };
+
+                const operation: Operation = makeOperation('get', op, { options });
+                const authenticated = await operation.authenticate(this.exegesisContext);
+                expect(authenticated).to.eql({});
+            });
+
             it('should return result of first successful authenticator', async function () {
                 const options = {
                     authenticators: {
